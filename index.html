@@ -430,6 +430,8 @@ $("signin").addEventListener("submit", async (ev) => {
   if (error) { $("signin-msg").hidden = false; $("signin-msg").textContent = error.code === "auth" ? (error.message === "Wrong passcode." ? "That passcode isn't right." : error.message) : error.message; return; }
   $("signin-msg").hidden = true; $("passcode").value = "";
   try { ($("remember").checked ? localStorage : sessionStorage).setItem(KEY.pass, JSON.stringify(passcode)); } catch (e) {}
+  // Lift Log sends you here to sign in; send you back once you're in.
+  if (new URLSearchParams(location.search).get("next") === "workouts") { location.replace("workouts.html"); return; }
   enterApp();
 });
 $("signout").addEventListener("click", () => { store.del(KEY.pass); passcode = ""; tasks = []; show("signin"); });

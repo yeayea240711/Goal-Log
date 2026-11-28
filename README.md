@@ -23,7 +23,7 @@ A personal accountability calendar. Say what you need to do, and Goal Log keeps 
 | `parse.js` | Reads dates and reminder times out of what you type. |
 | `google/Code.gs` | The Google script. It saves tasks to your Google Sheet and sends the reminder emails. |
 | `config.js` | Holds the link to your Google script. While it's empty the app runs in demo mode: tasks stay in that browser and no emails go out. |
-| `manifest.webmanifest`, `sw.js`, `img/` | Let you install Goal Log on your phone or computer like an app. |
+| `manifest.webmanifest`, `lift.webmanifest`, `sw.js`, `img/` | Let you install Goal Log and Lift Log on your phone or computer as two separate apps. |
 
 ## One-time setup (about 10 minutes, free)
 
@@ -43,6 +43,7 @@ If you change `Code.gs` later, use **Deploy → Manage deployments → Edit → 
 - **Pixel / Android (Chrome):** open your Goal Log link, tap the ⋮ menu, then **Add to Home screen → Install**.
 - **iPhone (Safari):** open the link, tap **Share**, then **Add to Home Screen**.
 - **Computer (Chrome or Edge):** open the link and click the install icon at the right end of the address bar.
+- **Lift Log as its own app:** do the same steps from the Workouts page (your link + `workouts.html`). It installs as **Lift Log** with a dumbbell icon and opens straight to your workouts. It uses the same passcode and Google Sheet, so finishing a workout there still checks off Goal Log's daily **Workout** task.
 - Under **Reminders** in the app, press **Turn on** next to **Pop-ups on this device**, and allow notifications.
 - Make sure Gmail notifications are on for your phone, so reminder emails buzz it. To make them stand out, add a Gmail filter for emails from yourself with the subject words "Goal Log" or "⏰", and label them **Goal Log**.
 

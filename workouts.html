@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lift Log · Goal Log</title>
+<title>Lift Log</title>
 <meta name="theme-color" content="#1d6b57">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="img/icon-192.png">
-<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="manifest" href="lift.webmanifest">
+<link rel="icon" href="img/lift-192.png">
+<link rel="apple-touch-icon" href="img/lift-192.png">
+<meta name="apple-mobile-web-app-title" content="Lift Log">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 </head>
 <body>
@@ -465,7 +466,7 @@ const store = {
     this.gs = CFG.googleScriptUrl || "";
     try { this.pass = JSON.parse(localStorage.getItem("goallog.passcode") || sessionStorage.getItem("goallog.passcode") || '""'); } catch (e) { this.pass = ""; }
     if (!this.gs) { this.fallback(); return; }
-    if (!this.pass) { location.href = "index.html"; return; }
+    if (!this.pass) { location.href = "index.html?next=workouts"; return; }
     S.mode = "cloud";
     this.col = { doc: (id) => ({ set: (data) => this.call("lift_put", { id, data }), delete: () => this.call("lift_del", { id }) }) };
     await this.pull();
@@ -480,7 +481,7 @@ const store = {
       j = await r.json();
     } catch (e) { throw { code: "unavailable", message: "Couldn't reach Goal Log." }; }
     if (j.error) {
-      if (j.error.code === "auth") { try { localStorage.removeItem("goallog.passcode"); sessionStorage.removeItem("goallog.passcode"); } catch (e) {} location.href = "index.html"; }
+      if (j.error.code === "auth") { try { localStorage.removeItem("goallog.passcode"); sessionStorage.removeItem("goallog.passcode"); } catch (e) {} location.href = "index.html?next=workouts"; }
       throw { code: j.error.code || "failed", message: j.error.message };
     }
     return j.data;

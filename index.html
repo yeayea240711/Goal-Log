@@ -106,6 +106,9 @@ input, select, textarea { font: inherit; color: var(--ink); background: var(--su
 .pill.light { background: var(--sunk); color: var(--muted); }
 .ask { grid-column: 1 / -1; background: var(--sunk); border-radius: 10px; padding: 10px; display: grid; gap: 8px; }
 .ask input { background: var(--surface); }
+.whychips { display: flex; flex-wrap: wrap; gap: 6px; }
+.whychips button { padding: 6px 12px; font-size: 14px; border-radius: 999px; min-height: 36px; }
+.whychips button.on { background: var(--miss); border-color: var(--miss); color: #fff; }
 .empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
 
 /* Month */
@@ -533,6 +536,8 @@ function upRow(t) {
     <div class="acts"><button class="small" data-act="done">Done</button><button class="small" data-act="edit">Edit</button><button class="small danger" data-act="delete">Delete</button></div>
   </div>`;
 }
+const WHY_PRESETS = ["Forgot", "Ran out of time", "Too tired", "Sick", "Plans changed", "Overslept", "Worked late"];
+function whyChips() { return WHY_PRESETS.map((r) => `<button type="button" class="small" data-act="pick-why" data-why="${esc(r)}">${esc(r)}</button>`).join(""); }
 function askRow(t) {
   const d = parse(t.start_at);
   return `<div class="ev" data-id="${esc(t.id)}">${timeCell(d)}
@@ -540,7 +545,8 @@ function askRow(t) {
     <div class="acts"><button class="small" data-act="done">Did it</button><button class="small danger" data-act="miss">Missed it</button></div>
     <div class="ask" data-ask hidden>
       <label class="label" for="why-${esc(t.id)}">Why didn't it happen?</label>
-      <input id="why-${esc(t.id)}" type="text" maxlength="500" placeholder="Overslept, forgot, ran out of time…">
+      <div class="whychips" role="group" aria-label="Quick reasons">${whyChips()}</div>
+      <input id="why-${esc(t.id)}" type="text" maxlength="500" placeholder="Or type your own reason">
       <div class="row"><button class="small primary" data-act="save-miss">Mark it missed</button><button class="small" data-act="cancel-miss">Cancel</button></div>
     </div>
   </div>`;
@@ -553,7 +559,8 @@ function workoutAskRow(m) {
     <div class="acts"><a class="small btn" href="workouts.html">Log it</a><button class="small danger" data-act="miss">Missed it</button></div>
     <div class="ask" data-ask hidden>
       <label class="label" for="why-wk-${esc(m.day)}">Why didn't it happen?</label>
-      <input id="why-wk-${esc(m.day)}" type="text" maxlength="500" placeholder="Sore, worked late, skipped it…">
+      <div class="whychips" role="group" aria-label="Quick reasons">${whyChips()}</div>
+      <input id="why-wk-${esc(m.day)}" type="text" maxlength="500" placeholder="Or type your own reason">
       <div class="row"><button class="small primary" data-act="save-miss">Mark it missed</button><button class="small" data-act="cancel-miss">Cancel</button></div>
     </div>
   </div>`;
@@ -565,7 +572,8 @@ function pastRow(t) {
     <div class="acts"><span class="mark ${missed ? "missed" : "done"}" aria-label="${missed ? "Missed" : "Done"}">${missed ? "✕" : "✓"}</span>${missed ? `<button class="small" data-act="miss">Say why</button>` : ""}<button class="small" data-act="reopen">Undo</button></div>
     ${missed ? `<div class="ask" data-ask hidden>
       <label class="label" for="why-${esc(t.id)}">Why didn't it happen?</label>
-      <input id="why-${esc(t.id)}" type="text" maxlength="500" placeholder="Overslept, forgot, ran out of time…">
+      <div class="whychips" role="group" aria-label="Quick reasons">${whyChips()}</div>
+      <input id="why-${esc(t.id)}" type="text" maxlength="500" placeholder="Or type your own reason">
       <div class="row"><button class="small primary" data-act="save-miss">Save</button><button class="small" data-act="cancel-miss">Cancel</button></div>
     </div>` : ""}
   </div>`;
@@ -645,12 +653,27 @@ $("next").addEventListener("click", () => { viewMonth.setMonth(viewMonth.getMont
 $("clear-day").addEventListener("click", () => { selectedDay = null; render(); });
 
 // ---------- row actions ----------
+document.addEventListener("input", (e) => {
+  const ask = e.target.closest && e.target.closest("[data-ask]");
+  if (ask) ask.querySelectorAll("[data-act=pick-why]").forEach((c) => c.classList.toggle("on", c.dataset.why === e.target.value));
+});
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const row = b.closest("[data-id]"); if (!row) return;
   const id = row.dataset.id, t = tasks.find((x) => x.id === id), act = b.dataset.act;
   if (act === "edit" && t) return openForm(t);
-  if (act === "miss") { row.querySelector("[data-ask]").hidden = false; row.querySelector("input").focus(); return; }
+  if (act === "miss") {
+    row.querySelector("[data-ask]").hidden = false;
+    // on phones, opening the keyboard would cover the quick reasons
+    if (!matchMedia("(pointer: coarse)").matches) row.querySelector("[data-ask] input").focus();
+    return;
+  }
+  if (act === "pick-why") {
+    const inp = row.querySelector("[data-ask] input");
+    inp.value = b.dataset.why;
+    row.querySelectorAll("[data-act=pick-why]").forEach((c) => c.classList.toggle("on", c === b));
+    return;
+  }
   if (act === "cancel-miss") { row.querySelector("[data-ask]").hidden = true; return; }
   if (act === "save-miss" && row.dataset.wday) {
     b.disabled = true;

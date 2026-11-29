@@ -1,5 +1,5 @@
 // Lets Goal Log install on a phone or computer, open without a connection, and show notifications.
-const CACHE = "goal-log-v2";
+const CACHE = "goal-log-v3";
 const SHELL = ["./", "index.html", "workouts.html", "config.js", "parse.js", "manifest.webmanifest", "img/icon-192.png", "img/icon-512.png"];
 
 self.addEventListener("install", (e) => {

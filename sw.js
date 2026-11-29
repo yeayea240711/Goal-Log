@@ -1,5 +1,5 @@
 // Lets Goal Log install on a phone or computer, open without a connection, and show notifications.
-const CACHE = "goal-log-v3";
+const CACHE = "goal-log-v4";
 const SHELL = ["./", "index.html", "workouts.html", "config.js", "parse.js", "manifest.webmanifest", "img/icon-192.png", "img/icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -15,7 +15,8 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    // no-cache: ask the server every time, so the browser's own 10-minute copy never hides an update
+    fetch(e.request, { cache: "no-cache" })
       .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return res; })
       .catch(() => caches.match(e.request))
   );
